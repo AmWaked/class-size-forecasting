@@ -1,5 +1,73 @@
 import numpy as np
 
+#Default course passing rates
+default_pass_rates = {
+    "CS1": 0.75,
+    "CS2": 0.70,
+    "CS3": 0.80,
+    "CS4": 0.60,
+    "CS5": 0.85,
+    "CS6": 0.90,
+    "CS7": 0.80
+}
+
+#Validate course passing rates
+def validate_pass_rates(pass_rates):
+    for course in default_pass_rates:
+        if course not in pass_rates:
+            raise ValueError(f"Missing passing rate for course {course}")
+
+        rate = pass_rates[course]
+
+        if not 0 <= rate <= 1:
+            raise ValueError(
+                f"Passing rate for course {course} must be between 0 and 1.")
+
+#Validate starting enrollment
+def validate_initial_students(initial_students):
+    if initial_students.shape != (4,):
+        raise ValueError(
+            "Starting enrollment must contain exactly 4 values."
+        )
+    if not np.all(np.isfinite(initial_students)):
+        raise ValueError(
+            "Student counts must be finite numbers."
+        )
+
+    if np.any(initial_students < 0):
+        raise ValueError(
+            "Student counts cannot be negative."
+        )
+
+    if initial_students[3] != 0:
+        raise ValueError(
+            "The Done state must start at zero"
+        )
+
+#Build the original transition matrix
+def build_original_matrix(pass_rates):
+    return np.array([
+        [1 - pass_rates["CS1"], pass_rates["CS1"], 0, 0],
+        [0, 1 - pass_rates["CS2"], pass_rates["CS2"], 0],
+        [0, 0, 1 - pass_rates["CS3"], pass_rates["CS3"]],
+        [0, 0, 0, 1 ]
+    ])
+
+#Built the first branch transition matrix
+def build_branch1_matrix(pass_rates):
+    return np.array([
+        [1 - pass_rates["CS4"], pass_rates["CS4"], 0],
+        [0, 1 - pass_rates["CS6"], pass_rates["CS6"]],
+        [0, 0, 1 ],
+    ])
+
+#Built the second branch transition matrix
+def build_branch2_matrix(pass_rates):
+    return np.array([
+        [1 - pass_rates["CS5"], pass_rates["CS5"], 0],
+        [0, 1 - pass_rates["CS7"], pass_rates["CS7"]],
+        [0, 0, 1 ]
+    ])
 #Names of the 9 forecast output columns
 forecast_states = [
     "CS1", "CS2", "CS3",
@@ -40,13 +108,48 @@ branch2_matrix = np.array([
 
 
 #forecast 4 semesters automatically
-def forecast_branches(semesters):
-    """Return a forecast array with 9 columns for the requested semesters"""
+def forecast_branches(semesters, pass_rates=None, initial_students=None):
+    """
+    Forecast student enrollment accross two parallel course branshes.
 
-    original = students.copy()
+    Parameters:
+        semesters: Number of semesters to forecast.
+        pass_rates: Dictionary of passing rates for CS1 through CS7.
+                    Each rate must be between 0 and 1.
+                    Uses default enrollment if not provided
+    Return:
+         A NumPy array with one row per semester and nine columns,
+         ordered according to forecast_states.
+    """
+    #Validate the number of semesters
+    if not isinstance(semesters, int) or isinstance(semesters, bool):
+        raise ValueError("The number of semesters must be an integer.")
+
+    if semesters < 1:
+        raise ValueError("The number of semesters must be at least 1.")
+
+    #Use default passing rates if none are provided
+    if pass_rates is None:
+        pass_rates = default_pass_rates.copy()
+
+    #Validate passing rates
+    validate_pass_rates(pass_rates)
+
+    #Generate dynamic transition matrices
+    transition_matrix = build_original_matrix(pass_rates)
+    branch1_matrix = build_branch1_matrix(pass_rates)
+    branch2_matrix = build_branch2_matrix(pass_rates)
+
+    #use default enrollment if none is provided
+    if initial_students is None:
+        initial_students = students.copy()
+
+    original = np.array(initial_students, dtype=float)
+
+    #Validate starting enrollment
+    validate_initial_students(original)
+
     branch1 = np.zeros(3)
-
-
     branch2 = np.zeros(3)
 
     forecast_results = []
@@ -83,5 +186,13 @@ def forecast_branches(semesters):
     return np.array(forecast_results)
 #run the forecast for 4 semesters
 if __name__ == "__main__":
-    results = forecast_branches(4)
-    print("Saved semesters:", len(results))
+    custom_rates = default_pass_rates.copy()
+    custom_rates["CS1"] = 0.90
+
+    results = forecast_branches(
+        4,
+        pass_rates=custom_rates,
+        initial_students=[150, 80, 50, 0]
+    )
+    print(results)
+
