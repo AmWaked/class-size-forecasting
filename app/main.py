@@ -17,7 +17,9 @@ from app.markov_forecast import (
     predict_enrollment
 )
 
-from models.markov_branching_practice import forecast_branches, forecast_states
+from models.markov_branching_practice import (
+    forecast_branches, forecast_states, default_pass_rates
+)
 
 
 st.set_page_config(page_title="Class Size Forecasting", page_icon="📚", layout="wide")
@@ -163,41 +165,122 @@ with st.expander("Milestone 2 — Course Enrollment Forecast", expanded=False):
         except (ValueError, TypeError) as error:
             st.error(str(error))
 
-# --- milestone 3: branching markov forecast ---
+# --- milestone 3: branching markov forecast (fixed defaults) ---
+with st.expander("Milestone 3 — Branching Markov Forecast", expanded=False):
+    st.write(
+        "Forecast enrollment using a branching Markov chain with fixed "
+        "transition probabilities. Students progress through CS1, CS2, "
+        "and CS3. Each student completing CS3 then enters both branches: "
+        "CS4 → CS6 and CS5 → CS7."
+    )
+
+    st.caption(
+        "Transition probabilities are fixed. Starting enrollment is 100 students "
+        "in each of CS1, CS2, and CS3. Each student completing CS3 enters both "
+        "branches, so the row values can sum to more than the starting population. "
+        "Done CS6 and Done CS7 are separate branch-completion counts, not course "
+        "enrollments."
+    )
+
+    m3_semesters = st.number_input(
+        "Semesters to forecast",
+        min_value=1,
+        max_value=12,
+        value=4,
+        step=1,
+        key="m3_semesters",
+    )
+
+    if st.button("Generate Branching Forecast"):
+        try:
+            results = forecast_branches(int(m3_semesters))
+
+            forecast_df = pd.DataFrame(results, columns=forecast_states)
+            forecast_df.index = range(1, int(m3_semesters) + 1)
+            forecast_df.index.name = "Semester"
+
+            st.subheader("Projected Enrollment")
+            st.dataframe(forecast_df)
+            st.line_chart(forecast_df)
+
+        except (ValueError, TypeError) as error:
+            st.error(str(error))
+
+# --- milestone 4: configurable branching forecast ---
 st.divider()
-st.header("Milestone 3 — Branching Markov Forecast")
+st.header("Milestone 4 — Configurable Branching Forecast")
 
 st.write(
-    "Forecast enrollment using a branching Markov chain. Students progress "
-    "through CS1, CS2, and CS3. Each student completing CS3 then enters "
-    "both branches: CS4 → CS6 and CS5 → CS7."
+    "Forecast enrollment using a branching Markov chain with configurable "
+    "passing rates and starting enrollment. Students progress through "
+    "CS1, CS2, and CS3. Each student completing CS3 enters both branches: "
+    "CS4 → CS6 and CS5 → CS7."
 )
 
-#starting enrollment: 100 students in each of CS1, CS2, CS3
-#transition probabilities are fixed for this milestone
 st.caption(
-    "Transition probabilities are fixed. Starting enrollment is 100 students "
-    "in each of CS1, CS2, and CS3. Each student completing CS3 enters both "
-    "branches, so the row values can sum to more than the starting population. "
-    "Done CS6 and Done CS7 are separate branch-completion counts, not course "
-    "enrollments."
+    "Passing rates must be between 0 and 1. Starting enrollment must be "
+    "non-negative. Each student completing CS3 enters both branches, so "
+    "row values can sum to more than the starting population. Done CS6 "
+    "and Done CS7 are branch-completion counts, not course enrollments."
 )
 
-m3_semesters = st.number_input(
+#course passing rates
+st.write("Course passing rates")
+
+rate_courses = list(default_pass_rates.keys())
+rate_cols_top = st.columns(4)
+rate_cols_bottom = st.columns(3)
+
+m4_pass_rates = {}
+for i, course in enumerate(rate_courses):
+    col = rate_cols_top[i] if i < 4 else rate_cols_bottom[i - 4]
+    with col:
+        m4_pass_rates[course] = st.number_input(
+            course,
+            min_value=0.0,
+            max_value=1.0,
+            value=default_pass_rates[course],
+            step=0.05,
+            format="%.2f",
+            key=f"m4_rate_{course}",
+        )
+
+#starting enrollment for CS1, CS2, CS3
+st.write("Starting enrollment by course")
+
+enroll_courses = ["CS1", "CS2", "CS3"]
+enroll_cols = st.columns(3)
+
+m4_initial = []
+for i, course in enumerate(enroll_courses):
+    with enroll_cols[i]:
+        m4_initial.append(st.number_input(
+            course,
+            min_value=0,
+            value=100,
+            step=10,
+            key=f"m4_enroll_{course}",
+        ))
+
+m4_semesters = st.number_input(
     "Semesters to forecast",
     min_value=1,
     max_value=12,
     value=4,
     step=1,
-    key="m3_semesters",
+    key="m4_semesters",
 )
 
-if st.button("Generate Branching Forecast"):
+if st.button("Generate Configurable Forecast"):
     try:
-        results = forecast_branches(int(m3_semesters))
+        results = forecast_branches(
+            int(m4_semesters),
+            pass_rates=m4_pass_rates,
+            initial_students=m4_initial + [0],
+        )
 
         forecast_df = pd.DataFrame(results, columns=forecast_states)
-        forecast_df.index = range(1, int(m3_semesters) + 1)
+        forecast_df.index = range(1, int(m4_semesters) + 1)
         forecast_df.index.name = "Semester"
 
         st.subheader("Projected Enrollment")
