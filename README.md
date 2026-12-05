@@ -22,6 +22,42 @@ enrollment records.
 
 ## Release notes
 
+### Code Milestone 4 — December 2026
+
+Milestone 4 expands the branching Markov forecasting model by introducing configurable passing rates and starting enrollment values.
+
+#### Implemented Features
+
+- Configurable passing rates for CS1 through CS7.
+- Configurable starting enrollment for CS1, CS2, and CS3.
+- Dynamic transition matrix construction.
+- Input validation for passing rates, starting enrollment, and semester counts.
+- Integration of configurable inputs into the Streamlit application.
+- Continued support for the nine-column forecast table and line chart.
+
+#### QA Testing and Validation
+
+The configurable branching forecast was manually tested using both default and customized passing rates and starting enrollment values. Forecast calculations were verified against expected results, and the table and chart were confirmed to display correctly.
+
+Eleven additional automated test cases were implemented in `tests/test_markov_milestone4.py` to verify:
+
+- Consistency with previous milestone forecast calculations.
+- Customized passing rates and starting enrollment.
+- Dynamic transition matrix construction.
+- Transition matrix row sums.
+- Invalid and missing passing rates.
+- Invalid starting enrollment values.
+- Invalid semester counts.
+
+All 11 new test cases passed. The complete automated test suite passed all 77 tests with no failures.
+
+#### Model Assumptions and Limitations
+
+- Passing rates and starting enrollment are manually configured rather than automatically determined from historical UNO enrollment data.
+- Students completing CS3 continue to enter both modeled branches.
+- Done CS6 and Done CS7 remain separate branch-completion counts rather than unique student counts.
+- The forecasting model remains a proof of concept and has not been validated against actual historical UNO enrollment outcomes.
+
 ### Code Milestone 3 — November 2026
 
 Milestone 3 introduces a branching Markov forecasting model that allows students to progress through two parallel course pathways after completing CS3.
