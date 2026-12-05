@@ -39,6 +39,27 @@ enrollment and viewing the results.
 
 6. Open the local URL printed in the terminal by Streamlit.
 
+## Try the Milestone 4 configurable forecast
+
+Under **Milestone 4 — Configurable Branching Forecast**, leave the
+passing rates and starting enrollment at their defaults and click
+**Generate Configurable Forecast**.
+
+The app displays a table and chart with the same nine columns as
+Milestone 3. Expected first two rows at defaults:
+
+| Semester |   CS1 |    CS2 |   CS3 | CS4 | CS6 |  CS5 | CS7 | Done CS6 | Done CS7 |
+| -------- | ----: | -----: | ----: | --: | --: | ---: | --: | -------: | -------: |
+| 1        |    25 |    105 |    90 |  80 |   0 |   80 |   0 |        0 |        0 |
+| 2        |  6.25 |  50.25 |  91.5 | 104 |  48 |   84 |  68 |        0 |        0 |
+
+The defaults use the same fixed probabilities as Milestone 3 so the
+output should match. Passing rates must be between 0 and 1. Starting
+enrollment must be non-negative.
+
+Change the CS1 passing rate from 0.75 to 0.50 and re-run to verify the
+output changes.
+
 ## Try the Milestone 3 branching forecast
 
 Under **Milestone 3 — Branching Markov Forecast**, set **Semesters to
