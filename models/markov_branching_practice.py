@@ -68,12 +68,21 @@ def build_branch2_matrix(pass_rates):
         [0, 1 - pass_rates["CS7"], pass_rates["CS7"]],
         [0, 0, 1 ]
     ])
+    
+#Build the joint transition matrix for both branches
+def build_joint_matrix(pass_rates):
+    branch1_matrix = build_branch1_matrix(pass_rates)
+    branch2_matrix = build_branch2_matrix(pass_rates)
+    
+    return np.kron(branch1_matrix, branch2_matrix)
+
 #Names of the 9 forecast output columns
 forecast_states = [
     "CS1", "CS2", "CS3",
     "CS4", "CS6",
     "CS5", "CS7",
     "Done CS6", "Done CS7",
+    "Done Both"
 ]
 #original four-state example
 states = ["CS1", "CS2", "CS3", "Done"]
@@ -118,8 +127,9 @@ def forecast_branches(semesters, pass_rates=None, initial_students=None):
                     Each rate must be between 0 and 1.
                     Uses default enrollment if not provided
     Return:
-         A NumPy array with one row per semester and nine columns,
+         A NumPy array with one row per semester and ten columns,
          ordered according to forecast_states.
+         Joint completion assumes independent progression through the two branches.
     """
     #Validate the number of semesters
     if not isinstance(semesters, int) or isinstance(semesters, bool):
@@ -139,6 +149,8 @@ def forecast_branches(semesters, pass_rates=None, initial_students=None):
     transition_matrix = build_original_matrix(pass_rates)
     branch1_matrix = build_branch1_matrix(pass_rates)
     branch2_matrix = build_branch2_matrix(pass_rates)
+    
+    joint_matrix = build_joint_matrix(pass_rates)
 
     #use default enrollment if none is provided
     if initial_students is None:
@@ -151,6 +163,7 @@ def forecast_branches(semesters, pass_rates=None, initial_students=None):
 
     branch1 = np.zeros(3)
     branch2 = np.zeros(3)
+    joint_students = np.zeros(9)
 
     forecast_results = []
 
@@ -165,10 +178,14 @@ def forecast_branches(semesters, pass_rates=None, initial_students=None):
         #advance students already in the branches
         branch1 = branch1 @ branch1_matrix
         branch2 = branch2 @ branch2_matrix
+        
+        joint_students = joint_students @joint_matrix   
 
         #Add new students to both branches
         branch1[0] += new_completions
         branch2[0] += new_completions
+        
+        joint_students[0] += new_completions
 
         #update the original chain
         original = original_next
@@ -178,7 +195,8 @@ def forecast_branches(semesters, pass_rates=None, initial_students=None):
             branch1[:2],
             branch2[:2],
             branch1[2:],
-            branch2[2:]
+            branch2[2:],
+            joint_students[8:]
         ))
 
         forecast_results.append(combined_forecast.copy())

@@ -22,6 +22,93 @@ enrollment records.
 
 ## Release notes
 
+### Code Milestone 5 — December 2026
+
+Milestone 5 extends the branching Markov forecasting model by tracking students who successfully complete both parallel course pathways.
+
+#### Implemented Features
+
+- Developed a joint transition matrix using the NumPy Kronecker product.
+- Implemented merging logic to track students completing both branches.
+- Added a new cumulative completion state called Done Both.
+- Expanded the forecast output from nine to ten columns.
+- Maintained configurable passing rates, starting enrollment, and forecasting periods.
+
+#### Forecast Output
+
+The model produces ten forecast values per semester:
+
+- Original courses: CS1, CS2, CS3.
+- Branch 1: CS4, CS6.
+- Branch 2: CS5, CS7.
+- Completion states: Done CS6, Done CS7, and Done Both.
+
+Done Both represents the expected cumulative number of students who have successfully completed both course pathways.
+
+#### QA Testing and Validation
+
+Updated the existing automated tests to support the ten-column forecast and added five new tests to verify:
+
+- Expected joint completion calculations.
+- Joint completion counts do not exceed individual branch-completion counts.
+- Cumulative joint completion does not decrease over time.
+- Joint completion remains zero when one branch cannot be completed.
+- Correct joint completion when all passing rates are 100%.
+
+All 66 automated tests passed successfully.
+
+#### Model Assumptions and Limitations
+
+- Student progression through the two branches is assumed to be independent.
+- Done Both is included in both Done CS6 and Done CS7. These three completion counts should not be added together to calculate the total number of unique students.
+- Starting enrollment and default passing rates remain hypothetical.
+- The model has not been validated using historical UNO enrollment data and remains a proof of concept.
+
+### Code Milestone 4 — Configurable Branching Forecast
+
+Milestone 4 extends the Milestone 3 branching Markov forecasting model by allowing users to customize course passing rates, starting enrollment, and the number of semesters to forecast.
+
+#### Implemented Features
+
+- Replaced fixed transition matrices with dynamically generated transition matrices.
+- Enabled configurable passing rates for CS1 through CS7.
+- Enabled configurable starting enrollment for CS1, CS2, and CS3.
+- Added input validation for passing rates, starting enrollment, and forecast periods.
+- Maintained the two parallel course pathways: CS4 → CS6 and CS5 → CS7.
+- Maintained the nine-column forecast output.
+- Integrated configurable forecasting into the Streamlit application.
+- Displayed forecast results in a table and line chart.
+
+#### Forecast Output
+
+The model generates nine forecast values per semester:
+
+- Original courses: CS1, CS2, CS3.
+- Branch 1: CS4, CS6.
+- Branch 2: CS5, CS7.
+- Completion states: Done CS6 and Done CS7.
+
+Forecast results change based on the passing rates, starting enrollment, and number of semesters selected by the user.
+
+#### QA Testing and Validation
+
+- Validated that passing rates are between 0 and 1.
+- Validated that starting enrollment values are finite and non-negative.
+- Validated the number of semesters requested.
+- Verified that transition matrices are generated using the provided passing rates.
+- Verified that forecast results remain finite and non-negative.
+- Maintained compatibility with the existing forecasting functionality.
+
+#### Model Assumptions and Limitations
+
+- Default passing rates and starting enrollment values are hypothetical.
+- Passing rates remain constant throughout the forecast period.
+- Each student completing CS3 enters both parallel branches.
+- Students who do not pass a course remain in the same course state.
+- Branch completion is tracked separately, without identifying students who complete both branches.
+- Historical UNO enrollment data has not yet been integrated.
+- The model remains a proof of concept rather than a validated prediction of actual UNO enrollment.
+
 ### Code Milestone 3 — November 2026
 
 Milestone 3 introduces a branching Markov forecasting model that allows students to progress through two parallel course pathways after completing CS3.
