@@ -25,6 +25,87 @@ from models.markov_branching_practice import (
 st.set_page_config(page_title="Class Size Forecasting", page_icon="📚", layout="wide")
 st.title("Class Size Forecasting")
 
+# --- milestone 5: joint branch completion ---
+with st.expander("Milestone 5 — Joint Branch Completion", expanded=False):
+    st.write(
+        "Forecast enrollment using the branching Markov chain with joint "
+        "completion tracking. Students who finish both CS6 and CS7 are "
+        "counted in a new Done Both column. Passing rates and starting "
+        "enrollment are configurable."
+    )
+
+    st.caption(
+        "Done Both tracks students who have completed both branches. "
+        "Done Both is included in both Done CS6 and Done CS7, so these "
+        "three completion counts should not be added together. "
+        "Passing rates must be between 0 and 1. Starting enrollment "
+        "must be non-negative."
+    )
+
+    st.write("Course passing rates")
+
+    m5_rate_courses = list(default_pass_rates.keys())
+    m5_rate_cols_top = st.columns(4)
+    m5_rate_cols_bottom = st.columns(3)
+
+    m5_pass_rates = {}
+    for i, course in enumerate(m5_rate_courses):
+        col = m5_rate_cols_top[i] if i < 4 else m5_rate_cols_bottom[i - 4]
+        with col:
+            m5_pass_rates[course] = st.number_input(
+                course,
+                min_value=0.0,
+                max_value=1.0,
+                value=default_pass_rates[course],
+                step=0.05,
+                format="%.2f",
+                key=f"m5_rate_{course}",
+            )
+
+    st.write("Starting enrollment by course")
+
+    m5_enroll_courses = ["CS1", "CS2", "CS3"]
+    m5_enroll_cols = st.columns(3)
+
+    m5_initial = []
+    for i, course in enumerate(m5_enroll_courses):
+        with m5_enroll_cols[i]:
+            m5_initial.append(st.number_input(
+                course,
+                min_value=0,
+                value=100,
+                step=10,
+                key=f"m5_enroll_{course}",
+            ))
+
+    m5_semesters = st.number_input(
+        "Semesters to forecast",
+        min_value=1,
+        max_value=12,
+        value=4,
+        step=1,
+        key="m5_semesters",
+    )
+
+    if st.button("Generate Joint Completion Forecast"):
+        try:
+            results = forecast_branches(
+                int(m5_semesters),
+                pass_rates=m5_pass_rates,
+                initial_students=m5_initial + [0],
+            )
+
+            forecast_df = pd.DataFrame(results, columns=forecast_states)
+            forecast_df.index = range(1, int(m5_semesters) + 1)
+            forecast_df.index.name = "Semester"
+
+            st.subheader("Projected Enrollment")
+            st.dataframe(forecast_df)
+            st.line_chart(forecast_df)
+
+        except (ValueError, TypeError) as error:
+            st.error(str(error))
+
 # --- milestone 1: four-state baseline model ---
 with st.expander("Milestone 1 — Four-State Baseline", expanded=False):
     st.write(
