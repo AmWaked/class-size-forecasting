@@ -39,6 +39,27 @@ enrollment and viewing the results.
 
 6. Open the local URL printed in the terminal by Streamlit.
 
+## Try the Milestone 5 joint completion forecast
+
+Under **Milestone 5 — Joint Branch Completion**, leave the passing rates
+and starting enrollment at their defaults and click **Generate Joint
+Completion Forecast**.
+
+The app displays a table and chart with ten columns. The new column is
+Done Both, which tracks students who have completed both branches.
+Expected first two rows at defaults:
+
+| Semester |   CS1 |    CS2 |   CS3 | CS4 | CS6 |  CS5 | CS7 | Done CS6 | Done CS7 | Done Both |
+| -------- | ----: | -----: | ----: | --: | --: | ---: | --: | -------: | -------: | --------: |
+| 1        |    25 |    105 |    90 |  80 |   0 |   80 |   0 |        0 |        0 |         0 |
+| 2        |  6.25 |  50.25 |  91.5 | 104 |  48 |   84 |  68 |        0 |        0 |         0 |
+
+Done Both is included in both Done CS6 and Done CS7. These three
+counts should not be added together.
+
+Change the CS1 passing rate from 0.75 to 0.50 and re-run to verify the
+output changes.
+
 ## Try the Milestone 4 configurable forecast
 
 Under **Milestone 4 — Configurable Branching Forecast**, leave the
