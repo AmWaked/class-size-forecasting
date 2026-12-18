@@ -2,6 +2,13 @@
 
 Capstone project — forecasting per-course enrollment demand for the UNO CS degree plan using Markov chain and discrete event simulation models.
 
+## API Documentation
+
+[View the generated API documentation](https://amwaked.github.io/class-size-forecasting/)
+
+Documentation was generated using pdoc and published
+through GitHub Pages.
+
 ## Quick start
 
 ```bash
